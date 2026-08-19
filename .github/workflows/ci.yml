@@ -1,0 +1,36 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "*/5 * * * *"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check script
+        run: |
+          chmod +x scripts/backup.sh
+          bash -n scripts/backup.sh
+
+      - name: Run script
+        run: |
+          ./scripts/backup.sh
+
+      - name: Generate report
+        run: |
+          echo "Pipeline executed successfully" > reports/pipeline-report.txt
+          date >> reports/pipeline-report.txt
+
+      - name: Upload report
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-report
+          path: reports/pipeline-report.txt
