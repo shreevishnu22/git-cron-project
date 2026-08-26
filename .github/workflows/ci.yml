@@ -1,0 +1,98 @@
+name: CI-CD Pipeline
+
+on:
+  push:
+    branches:
+      - master
+      - scheduled-job
+
+  schedule:
+    - cron: "*/5 * * * *"
+
+  workflow_dispatch:
+
+jobs:
+  test-and-report:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Display project files
+        run: |
+          echo "Project files:"
+          ls -la
+
+      - name: Make scripts executable
+        run: |
+          chmod +x job.sh
+          chmod +x auto_commit.sh
+
+      - name: Run scheduled job
+        run: |
+          ./job.sh
+
+      - name: Run tests
+        run: |
+          test -f job.sh
+          test -f auto_commit.sh
+          test -f scheduled-job.txt
+          echo "All required files are present."
+          echo "Tests passed successfully."
+
+      - name: Update Agile task status
+        if: success()
+        run: |
+          cat > agile_status.txt << 'EOF'
+          Task: Scheduled Job Automation
+          Status: DONE
+          Pipeline: SUCCESS
+          EOF
+
+      - name: Update Agile task status on failure
+        if: failure()
+        run: |
+          cat > agile_status.txt << 'EOF'
+          Task: Scheduled Job Automation
+          Status: BLOCKED
+          Pipeline: FAILED
+          EOF
+
+      - name: Generate success report
+        if: success()
+        env:
+          PIPELINE_STATUS: success
+        run: |
+          python3 generate_report.py
+
+      - name: Generate failure report
+        if: failure()
+        env:
+          PIPELINE_STATUS: failure
+        run: |
+          python3 generate_report.py
+
+      - name: Display Agile status
+        if: always()
+        run: |
+          echo "===== AGILE TASK STATUS ====="
+          cat agile_status.txt
+
+      - name: Display pipeline report
+        if: always()
+        run: |
+          echo "===== PIPELINE REPORT ====="
+          cat pipeline_report.txt
+
+      - name: Upload pipeline report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: CI-CD-Pipeline-Report
+          path: |
+            pipeline_report.txt
+            agile_status.txt
+            job.log

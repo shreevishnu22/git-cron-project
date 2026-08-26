@@ -1,0 +1,4 @@
+Task: Scheduled Job Automation
+Status: IN PROGRESS
+Pipeline: NOT RUN
+Last Run: NOT AVAILABLE
