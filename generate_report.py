@@ -1,29 +1,32 @@
 from datetime import datetime
 import os
 
-status = os.environ.get("PIPELINE_STATUS", "UNKNOWN")
+pipeline_status = os.environ.get("PIPELINE_STATUS", "unknown")
 
-if status == "success":
-    task_status = "DONE"
-    message = "Pipeline completed successfully. No errors detected."
+if pipeline_status.lower() == "success":
+    agile_status = "DONE"
+    summary = "Pipeline completed successfully. No errors were detected."
     action = "No action required."
 else:
-    task_status = "BLOCKED"
-    message = "Pipeline failed. Errors were detected during execution."
-    action = "Check the workflow logs, identify the failed step, fix the issue, and rerun the pipeline."
+    agile_status = "BLOCKED"
+    summary = "Pipeline failed during execution."
+    action = "Check the failed GitHub Actions step, fix the issue, and rerun the pipeline."
 
 report = f"""
 CI/CD EXECUTION REPORT
 ======================
 
-Date and Time: {datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
+Date and Time:
+{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
 
-Pipeline Status: {status.upper()}
+Pipeline Status:
+{pipeline_status.upper()}
 
-Agile Task Status: {task_status}
+Agile Task Status:
+{agile_status}
 
 Summary:
-{message}
+{summary}
 
 Recommended Action:
 {action}

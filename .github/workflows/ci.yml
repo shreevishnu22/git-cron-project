@@ -4,81 +4,78 @@ on:
   push:
     branches:
       - master
-      - scheduled-job
-
   schedule:
     - cron: "*/5 * * * *"
-
   workflow_dispatch:
 
 jobs:
   test-and-report:
-
     runs-on: ubuntu-latest
 
     steps:
-
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Display project files
         run: |
-          echo "Project files:"
+          echo "===== PROJECT FILES ====="
+          pwd
           ls -la
 
-      - name: Make scripts executable
-        run: |
-          chmod +x job.sh
-          chmod +x auto_commit.sh
+      - name: Make job executable
+        run: chmod +x job.sh
 
       - name: Run scheduled job
-        run: |
-          ./job.sh
+        run: ./job.sh
 
       - name: Run tests
         run: |
+          echo "===== TESTING JOB ====="
           test -f job.sh
-          test -f auto_commit.sh
-          test -f scheduled-job.txt
-          echo "All required files are present."
-          echo "Tests passed successfully."
+          echo "job.sh exists"
 
-      - name: Update Agile task status
+          test -f scheduled-job.txt
+          echo "scheduled-job.txt exists"
+
+          test -f generate_report.py
+          echo "generate_report.py exists"
+
+          echo "All tests passed successfully."
+
+      - name: Update Agile task status - SUCCESS
         if: success()
         run: |
-          cat > agile_status.txt << 'EOF'
+          cat > agile_status.txt <<'EOF2'
           Task: Scheduled Job Automation
           Status: DONE
           Pipeline: SUCCESS
-          EOF
+          EOF2
 
-      - name: Update Agile task status on failure
+      - name: Update Agile task status - FAILURE
         if: failure()
         run: |
-          cat > agile_status.txt << 'EOF'
+          cat > agile_status.txt <<'EOF2'
           Task: Scheduled Job Automation
           Status: BLOCKED
           Pipeline: FAILED
-          EOF
+          EOF2
 
       - name: Generate success report
         if: success()
         env:
           PIPELINE_STATUS: success
-        run: |
-          python3 generate_report.py
+        run: python3 generate_report.py
 
       - name: Generate failure report
         if: failure()
         env:
           PIPELINE_STATUS: failure
-        run: |
-          python3 generate_report.py
+        run: python3 generate_report.py
 
       - name: Display Agile status
         if: always()
         run: |
-          echo "===== AGILE TASK STATUS ====="
+          echo "===== AGILE STATUS ====="
           cat agile_status.txt
 
       - name: Display pipeline report

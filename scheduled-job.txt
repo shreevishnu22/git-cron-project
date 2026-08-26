@@ -1,0 +1,7 @@
+Scheduled Job Automation
+
+This file confirms that the scheduled job project is configured.
+
+Job: Scheduled Automation
+Status: Active
+Purpose: Execute and monitor automated jobs through CI/CD.
